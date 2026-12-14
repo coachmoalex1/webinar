@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:," />
+<title>لوحة تحكم الويبينار — تغيير الميعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f1128; --card:#171a38; --card2:#1e2148;
+    --gold:#dcc493; --gold2:#cdb077; --ink:#f2efe9; --muted:#a9abbd;
+    --line:rgba(220,196,147,.22);
+    --ok:#4ade80; --err:#f87171;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--navy); color:var(--ink);
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:16px; line-height:1.7; padding:18px 14px 40px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin-bottom:20px}
+  .badge{
+    display:inline-block;font-size:12px;letter-spacing:.06em;color:var(--gold);
+    border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:10px;
+  }
+  h1{font-size:24px;margin:0 0 6px;font-weight:800}
+  .sub{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+  .live{
+    display:inline-block;color:var(--gold);text-decoration:none;font-weight:700;
+    font-size:14.5px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;
+  }
+  .live:active{background:rgba(220,196,147,.1)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin-bottom:14px;overflow:hidden;
+  }
+  /* drawer */
+  .dhead{
+    width:100%;display:flex;align-items:center;gap:12px;text-align:right;
+    background:none;border:0;color:inherit;font:inherit;padding:16px 16px;
+    cursor:pointer;min-height:64px;
+  }
+  .dhead .ico{display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:var(--gold);flex:0 0 auto}
+  .dhead .ico svg{width:22px;height:22px}
+  .dhead .dtext{flex:1;min-width:0}
+  .dhead .dtext b{display:block;font-size:16.5px;font-weight:700}
+  .dhead .dtext small{display:block;color:var(--muted);font-size:13px;line-height:1.55;margin-top:2px}
+  .dhead .chev{color:var(--gold);font-size:18px;transition:transform .2s}
+  .drawer.open .dhead .chev{transform:rotate(180deg)}
+  .dhead .pill{
+    font-size:11.5px;font-weight:700;color:var(--ok);border:1px solid rgba(74,222,128,.4);
+    border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .dbody{padding:0 16px 18px;border-top:1px solid var(--line)}
+  .dbody[hidden]{display:none}
+  /* steps */
+  ol.steps{margin:14px 0 16px;padding:0 18px 0 0;color:#dfe0ea;font-size:14.5px}
+  ol.steps li{margin-bottom:9px}
+  ol.steps b{color:var(--gold)}
+  .hintline{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .hintline a{color:var(--gold)}
+  /* inputs */
+  label.fld{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=date],input[type=time],input[type=password],input[type=text]{
+    width:100%;background:var(--navy);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font-family:inherit;font-size:16px;padding:13px 14px;margin-bottom:14px;
+    -webkit-appearance:none;appearance:none;
+  }
+  input:focus{outline:none;border-color:var(--gold)}
+  #token{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.02em}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1;min-width:0}
+  .btn{
+    display:block;width:100%;border:0;border-radius:14px;font-family:inherit;
+    font-size:16.5px;font-weight:700;padding:15px 16px;cursor:pointer;min-height:52px;
+  }
+  .btn-gold{background:linear-gradient(180deg,#e7d4a8,#d2b57c);color:#241d08}
+  .btn-gold:disabled{opacity:.6;cursor:default}
+  .btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--line);font-size:14.5px;min-height:46px}
+  .btn-ghost:active{background:rgba(220,196,147,.08)}
+  .btn-sm{width:auto;display:inline-block;padding:10px 16px;min-height:44px;font-size:14.5px}
+  /* preview */
+  .preview{
+    background:var(--navy);border:1px solid var(--line);border-radius:14px;
+    padding:16px 14px;text-align:center;margin:2px 0 12px;
+  }
+  .preview .pv-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .preview .pv-line{font-size:18.5px;font-weight:800;color:var(--gold);line-height:1.7}
+  .preview .pv-iso{font-size:12px;color:var(--muted);margin-top:8px;direction:ltr;font-family:ui-monospace,monospace}
+  .warn{color:#fbbf24;font-size:13.5px;margin:0 0 12px}
+  .warn[hidden]{display:none}
+  /* status */
+  .status{margin-top:12px;font-size:14.5px;border-radius:12px;padding:12px 14px;display:none;line-height:1.65}
+  .status.show{display:block}
+  .status.busy{display:block;background:rgba(220,196,147,.1);border:1px solid var(--line);color:var(--gold)}
+  .status.ok{display:block;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.35);color:#b8f5cd}
+  .status.err{display:block;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);color:#ffd0d0}
+  .status a{color:var(--gold)}
+  .status .code{display:block;font-size:12px;color:var(--muted);margin-top:6px;direction:ltr}
+  details.json{margin:2px 0 14px;font-size:13.5px;color:var(--muted)}
+  details.json summary{cursor:pointer;padding:10px 0}
+  details.json pre{
+    direction:ltr;text-align:left;background:var(--card2);border:1px solid var(--line);
+    border-radius:12px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.6;color:#dfe0ea;
+  }
+  .note{font-size:12.5px;color:var(--muted);line-height:1.8;margin:6px 0 0}
+  .note b{color:#dfe0ea}
+  .saved-line{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  .saved-line b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">Build Your Digital Income</div>
+    <h1>لوحة تحكم الويبينار</h1>
+    <p class="sub">غيّر ميعاد الويبينار من هنا، من غير ما تلمس كود الصفحة.</p>
+    <a class="live" href="https://coachmoalex1.github.io/webinar/" target="_blank" rel="noopener">افتح صفحة التسجيل ↗</a>
+  </header>
+
+  <!-- ============ 1. token drawer ============ -->
+  <section class="card drawer" id="drawer-token">
+    <button class="dhead" type="button" id="btn-token" aria-expanded="false" aria-controls="dbody-token">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="4.2"/><path d="M11.2 11.2 20 20M16.6 15.6l2.2-2.2M19 18l2-2"/></svg></span>
+      <span class="dtext">
+        <b>١. توكن GitHub <span class="pill" id="token-pill" hidden>محفوظ ✓</span></b>
+        <small>مرة واحدة بس — بيخلي الصفحة تقدر تحفظ الميعاد في الريبو.</small>
+      </span>
+      <span class="chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="dbody" id="dbody-token" hidden>
+      <p class="hintline">الخطوات من الموبايل أو الكمبيوتر، على حساب <b>coachmoalex1</b>:</p>
+      <ol class="steps">
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a> — أو من جيت هاب: صورتك فوق يمين ← <b>Settings</b> ← انزل تحت خالص ← <b>Developer settings</b>.</li>
+        <li><b>Personal access tokens</b> ← <b>Fine-grained tokens</b> ← <b>Generate new token</b>.</li>
+        <li><b>Token name</b>: أي اسم زي <b>webinar-admin</b>. و<b>Expiration</b>: اختار 90 يوم أو أكتر.</li>
+        <li><b>Repository access</b> ← <b>Only select repositories</b> ← اختار <b>webinar</b>.</li>
+        <li><b>Repository permissions</b> ← <b>Contents</b> ← اختار <b>Read and write</b>.</li>
+        <li><b>Generate token</b>، وبعدين انسخ التوكن (بيبدأ بحروف <b>github_pat</b>) والصقه تحت.</li>
+      </ol>
+      <label class="fld" for="token">التوكن</label>
+      <input id="token" type="password" inputmode="text" autocomplete="off" spellcheck="false" dir="ltr" placeholder="github_pat_..." />
+      <button class="btn btn-gold" type="button" id="save-token">احفظ التوكن على الجهاز ده</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" type="button" id="clear-token">مسح التوكن من الجهاز</button>
+      <div class="status" id="token-status" role="status" aria-live="polite"></div>
+      <p class="note">التوكن بيتحفظ في المتصفح اللي انت فيه بس (على الموبايل أو اللابتوب ده)، ومش بيتبعت لأي حد. لو مسحت بيانات المتصفح هتحتاج تلصقه تاني.</p>
+    </div>
+  </section>
+
+  <!-- ============ 2. date drawer ============ -->
+  <section class="card drawer open" id="drawer-date">
+    <button class="dhead" type="button" id="btn-date" aria-expanded="true" aria-controls="dbody-date">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <span class="dtext">
+        <b>٢. ميعاد الويبينار</b>
+        <small>التاريخ والوقت بتوقيت القاهرة — اليوم بيتحدد لوحده من التاريخ.</small>
+      </span>
+      <span class="chev" aria-hidden="true">⌄</span>
+    </button>
+    <div class="dbody" id="dbody-date">
+      <p class="saved-line">الميعاد المحفوظ دلوقتي: <b id="saved-now">—</b></p>
+      <div class="row">
+        <div>
+          <label class="fld" for="date">التاريخ</label>
+          <input id="date" type="date" />
+        </div>
+        <div>
+          <label class="fld" for="time">الوقت</label>
+          <input id="time" type="time" step="300" />
+        </div>
+      </div>
+      <div class="preview">
+        <div class="pv-label">هيظهر على الصفحة كده</div>
+        <div class="pv-line" id="pv-line">—</div>
+        <div class="pv-iso" id="pv-iso">—</div>
+      </div>
+      <p class="warn" id="past-warn" hidden>⚠️ التاريخ ده فات بالفعل — العدّاد على الصفحة هيظهر صفر.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. save ============ -->
+  <section class="card" style="padding:16px">
+    <button class="btn btn-gold" type="button" id="save">احفظ الميعاد</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <details class="json">
+    <summary>config.json اللي هيتحفظ</summary>
+    <pre id="json-preview">—</pre>
+  </details>
+
+  <p class="note">
+    <b>ملحوظات:</b> التغيير بيظهر على الصفحة خلال دقيقة تقريبًا (جيت هاب بياخد وقت قصير في النشر).
+    لو ظهرت لك رسالة خطأ، اقراها وهي بتقولك بالظبط ايه الناقص.
+    معاينة اللينك جوه واتساب أو فيسبوك بتيجي من الصفحة نفسها، فلو اتغيرت ممكن تحتاج تفتح اللينك بـ <b>?v=2</b> عشان واتساب يجيب معاينة جديدة.
+  </p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var REPO='coachmoalex1/webinar';
+  var FILE='config.json';
+  var BRANCH='main';
+  var API='https://api.github.com/repos/'+REPO+'/contents/'+FILE;
+  var TKEY='webinar_gh_token_v1';
+  var FALLBACK={date:'2027-01-08',time:'20:00',timezone:'+02:00'};
+
+  var WEEKDAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var AR_DIGITS=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  function arDigits(s){return String(s).replace(/[0-9]/g,function(d){return AR_DIGITS[+d];});}
+  function pad2(n){return (n<10?'0':'')+n;}
+  function parseDate(s){
+    var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s||''));
+    return m?{y:+m[1],m:+m[2],d:+m[3]}:null;
+  }
+  function parseTime(s){
+    var m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));
+    return m?{h:+m[1],n:+m[2]}:null;
+  }
+  // Cairo's offset for a given date (Egypt uses DST in summer, so +02:00 is
+  // only right in winter). Falls back to +02:00 if Intl can't tell us.
+  function cairoOffset(dateStr,timeStr){
+    try{
+      var d=new Date(dateStr+'T'+(timeStr||'20:00')+':00Z');
+      if(isNaN(d.getTime()))return '+02:00';
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',timeZoneName:'longOffset'}).formatToParts(d);
+      for(var i=0;i<parts.length;i++){
+        if(parts[i].type==='timeZoneName'){
+          var v=parts[i].value.replace('GMT','').trim();
+          return v||'+00:00';
+        }
+      }
+    }catch(e){}
+    return '+02:00';
+  }
+  function labels(dateStr,timeStr,tz){
+    var dt=parseDate(dateStr)||parseDate(FALLBACK.date);
+    var tm=parseTime(timeStr)||parseTime(FALLBACK.time);
+    var off=tz||cairoOffset(dateStr,timeStr);
+    var wd=WEEKDAYS_AR[new Date(Date.UTC(dt.y,dt.m-1,dt.d)).getUTCDay()];
+    var mon=MONTHS_AR[dt.m-1];
+    var h12=tm.h%12||12, sfx=tm.h<12?'صباحًا':'مساءً';
+    return {
+      weekday:wd, month:mon, h12:h12, sfx:sfx,
+      arDateFull:wd+' '+arDigits(dt.d)+' '+mon+' '+arDigits(dt.y),
+      arTime:arDigits(h12)+':'+arDigits(pad2(tm.n))+' '+sfx,
+      latinDate:dt.d+' '+mon+' '+dt.y,
+      latinTime:h12+':'+pad2(tm.n)+' '+sfx,
+      iso:dt.y+'-'+pad2(dt.m)+'-'+pad2(dt.d)+'T'+pad2(tm.h)+':'+pad2(tm.n)+':00'+off,
+      offset:off
+    };
+  }
+  function buildConfig(dateStr,timeStr){
+    var L=labels(dateStr,timeStr);
+    return {
+      date:dateStr,
+      time:timeStr,
+      timezone:L.offset,
+      dateLabelAr:L.arDateFull,
+      timeLabelAr:L.arTime,
+      updatedAt:new Date().toISOString()
+    };
+  }
+
+  // ---------- elements ----------
+  var dateEl=document.getElementById('date');
+  var timeEl=document.getElementById('time');
+  var pvLine=document.getElementById('pv-line');
+  var pvIso=document.getElementById('pv-iso');
+  var pastWarn=document.getElementById('past-warn');
+  var savedNow=document.getElementById('saved-now');
+  var jsonPreview=document.getElementById('json-preview');
+  var saveBtn=document.getElementById('save');
+  var statusEl=document.getElementById('status');
+  var tokenEl=document.getElementById('token');
+  var tokenStatus=document.getElementById('token-status');
+  var tokenPill=document.getElementById('token-pill');
+  var savedCfg=null;
+
+  // ---------- drawers ----------
+  function wireDrawer(btnId,drawerId){
+    var btn=document.getElementById(btnId), drawer=document.getElementById(drawerId);
+    btn.addEventListener('click',function(){
+      var open=drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      document.getElementById(btnId==='btn-token'?'dbody-token':'dbody-date').hidden=!open;
+    });
+  }
+  wireDrawer('btn-token','drawer-token');
+  wireDrawer('btn-date','drawer-date');
+  function openTokenDrawer(){
+    var d=document.getElementById('drawer-token');
+    if(!d.classList.contains('open')){
+      d.classList.add('open');
+      document.getElementById('btn-token').setAttribute('aria-expanded','true');
+      document.getElementById('dbody-token').hidden=false;
+    }
+  }
+
+  // ---------- status helpers ----------
+  function setStatus(kind,html,code){
+    statusEl.className='status '+(kind||'');
+    statusEl.innerHTML=html||'';
+    if(code){
+      var c=document.createElement('span');
+      c.className='code';
+      c.textContent=code;
+      statusEl.appendChild(c);
+    }
+  }
+  function setTokenStatus(kind,text){
+    tokenStatus.className='status '+(kind||'');
+    tokenStatus.textContent=text||'';
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  // ---------- token storage ----------
+  function getToken(){try{return localStorage.getItem(TKEY)||'';}catch(e){return '';}}
+  function setToken(t){try{localStorage.setItem(TKEY,t);return true;}catch(e){return false;}}
+  function clearToken(){try{localStorage.removeItem(TKEY);}catch(e){}}
+  function refreshTokenUI(){
+    var t=getToken();
+    if(t){
+      tokenPill.hidden=false;
+      tokenEl.value='';
+      tokenEl.placeholder='••••'+t.slice(-4);
+      setTokenStatus('ok','التوكن محفوظ على الجهاز ده ✓');
+    }else{
+      tokenPill.hidden=true;
+      tokenEl.placeholder='github_pat_...';
+      setTokenStatus('','');
+    }
+  }
+  document.getElementById('save-token').addEventListener('click',function(){
+    var t=(tokenEl.value||'').trim();
+    if(!t){setTokenStatus('err','الصق التوكن الأول.');return;}
+    if(t.length<20){setTokenStatus('err','التوكن ده قصير أوي — انسخه كامل من جيت هاب.');return;}
+    if(t.indexOf('github_pat_')!==0&&t.indexOf('ghp_')!==0){
+      setTokenStatus('err','شكل التوكن مش مظبوط — عادة بيبدأ بـ github_pat_ . اتأكد إنك نسخته كامل.');
+      return;
+    }
+    if(!setToken(t)){
+      setTokenStatus('err','المتصفح مش بيسمح بالتخزين هنا (وضع التصفح المتخفي مثلاً). افتح الصفحة في وضع عادي.');
+      return;
+    }
+    refreshTokenUI();
+    tokenEl.value='';
+    var d=document.getElementById('drawer-token');
+    d.classList.remove('open');
+    document.getElementById('btn-token').setAttribute('aria-expanded','false');
+    document.getElementById('dbody-token').hidden=true;
+    setStatus('ok','التوكن اتحفظ على الجهاز ده ✓ — دلوقتي غيّر الميعاد ودوس «احفظ الميعاد».');
+  });
+  document.getElementById('clear-token').addEventListener('click',function(){
+    clearToken();
+    refreshTokenUI();
+    setTokenStatus('','اتمسح. هتحتاج تلصقه تاني عشان تحفظ أي تغيير.');
+  });
+
+  // ---------- preview ----------
+  function refreshPreview(){
+    var L=labels(dateEl.value,timeEl.value);
+    pvLine.textContent=L.arDateFull+' — '+L.arTime;
+    pvIso.textContent=L.iso;
+    var past=false;
+    if(dateEl.value&&timeEl.value){
+      var t=new Date(L.iso).getTime();
+      past=!isNaN(t)&&t<Date.now();
+    }
+    pastWarn.hidden=!past;
+    try{
+      jsonPreview.textContent=JSON.stringify(buildConfig(dateEl.value,timeEl.value),null,2);
+    }catch(e){jsonPreview.textContent='—';}
+  }
+  dateEl.addEventListener('input',refreshPreview);
+  dateEl.addEventListener('change',refreshPreview);
+  timeEl.addEventListener('input',refreshPreview);
+  timeEl.addEventListener('change',refreshPreview);
+
+  // ---------- load current config ----------
+  function showSaved(cfg){
+    savedCfg=cfg;
+    var L=labels(cfg.date,cfg.time,cfg.timezone);
+    savedNow.textContent=L.arDateFull+' — '+L.arTime;
+  }
+  function fillFrom(cfg){
+    dateEl.value=cfg.date||FALLBACK.date;
+    timeEl.value=cfg.time||FALLBACK.time;
+    showSaved(cfg);
+    refreshPreview();
+  }
+  fillFrom(FALLBACK);
+  if(window.fetch){
+    fetch(FILE+'?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('config '+r.status);return r.json();})
+      .then(function(c){if(c&&c.date)fillFrom(c);})
+      .catch(function(){});
+  }
+
+  // ---------- github ----------
+  function ghHeaders(token){
+    return {
+      'Authorization':'Bearer '+token,
+      'Accept':'application/vnd.github+json',
+      'X-GitHub-Api-Version':'2022-11-28',
+      'Content-Type':'application/json'
+    };
+  }
+  function b64utf8(str){
+    if(window.TextEncoder){
+      var bytes=new TextEncoder().encode(str), bin='';
+      for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function ghError(status){
+    if(status===401)return 'التوكن غلط أو انتهت صلاحيته. اعمل توكن جديد من الخطوات فوق.';
+    if(status===403)return 'التوكن مش عنده صلاحية الكتابة على الريبو. راجع الخطوة ٥ واختار Contents: Read and write. (ولو لسه عملت التوكن دلوقتي، جرب تاني بعد دقيقة)';
+    if(status===404)return 'جيت هاب مش لاقي الريبو '+REPO+' بالتوكن ده. راجع الخطوة ٤ واختار الريبو webinar.';
+    if(status===409||status===422)return 'حصل تعارض وقت الحفظ. دوس «احفظ الميعاد» تاني.';
+    if(status>=500)return 'جيت هاب مش راد دلوقتي. جرب تاني بعد دقيقة.';
+    return 'جيت هاب رفض الطلب.';
+  }
+
+  saveBtn.addEventListener('click',function(){
+    var token=getToken();
+    if(!token){
+      setStatus('err','محتاج التوكن الأول — افتح «١. توكن GitHub» فوق والصقه مرة واحدة.');
+      openTokenDrawer();
+      return;
+    }
+    if(!dateEl.value||!timeEl.value){
+      setStatus('err','اختار التاريخ والوقت الأول.');
+      return;
+    }
+    var cfg=buildConfig(dateEl.value,timeEl.value);
+    var body={
+      message:'تحديث ميعاد الويبينار: '+cfg.dateLabelAr,
+      content:b64utf8(JSON.stringify(cfg,null,2)+'\n'),
+      branch:BRANCH
+    };
+    saveBtn.disabled=true;
+    saveBtn.textContent='جارٍ الحفظ…';
+    setStatus('busy','جارٍ الحفظ على جيت هاب…');
+
+    var gotSha=null;
+    fetch(API+'?ref='+encodeURIComponent(BRANCH)+'&t='+Date.now(),{headers:ghHeaders(token),cache:'no-store'})
+      .then(function(res){
+        if(res.status===200)return res.json().then(function(j){gotSha=j.sha;});
+        if(res.status===404)return null; // file not there yet -> create it
+        throw new Error('gh:'+res.status);
+      })
+      .then(function(){
+        if(gotSha)body.sha=gotSha;
+        return fetch(API,{method:'PUT',headers:ghHeaders(token),body:JSON.stringify(body)});
+      })
+      .then(function(res){
+        return res.json().catch(function(){return {};}).then(function(j){
+          if(!res.ok)throw new Error('gh:'+res.status);
+          return j;
+        });
+      })
+      .then(function(j){
+        var sha=(j&&j.commit&&j.commit.sha)||'';
+        var short=sha.slice(0,7);
+        var url=(j&&j.commit&&j.commit.html_url)||('https://github.com/'+REPO+'/commit/'+sha);
+        var html='تم الحفظ ✓ — كوميت جديد '+(short?'<b>'+esc(short)+'</b>':'');
+        html+='<br>التغيير بيظهر على <a href="https://coachmoalex1.github.io/webinar/" target="_blank" rel="noopener">صفحة التسجيل</a> خلال دقيقة تقريبًا.';
+        if(short)html+=' <a href="'+esc(url)+'" target="_blank" rel="noopener">شوف الكوميت ↗</a>';
+        setStatus('ok',html);
+        showSaved(cfg);
+      })
+      .catch(function(err){
+        var m=/^gh:(\d+)$/.exec(String(err&&err.message));
+        if(m){
+          setStatus('err',ghError(+m[1]),'HTTP '+m[1]);
+        }else{
+          setStatus('err','مش قادر أوصل لجيت هاب. اتأكد من النت وجرب تاني.','شبكة');
+        }
+      })
+      .then(function(){
+        saveBtn.disabled=false;
+        saveBtn.textContent='احفظ الميعاد';
+      });
+  });
+
+  refreshTokenUI();
+  if(!getToken())setTokenStatus('','لسه مفيش توكن محفوظ.');
+})();
+</script>
+</body>
+</html>
